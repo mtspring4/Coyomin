@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>こよみん - やさしい周期ノート</title>
+    <!-- ホーム画面・ブックマーク用アイコン設定 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="こよみん">
+    <meta name="theme-color" content="#f0f9ff">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='30' fill='url(%23g)'/%3E%3Cpath d='M74 36c-12 2-22 12-22 25 0 14 11 25 25 25 5 0 10-1 14-4-5 11-16 18-29 18-18 0-32-14-32-32s14-32 32-32c4 0 8 1 12 0z' fill='%23ffffff'/%3E%3Cpath d='M78 46c0-4 3-7 6-7s6 3 6 7c0 6-6 10-6 10s-6-4-6-10z' fill='%23e0f2fe'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Cpath d='M111 54c-18 3-33 18-33 37.5 0 21 16.5 37.5 37.5 37.5 7.5 0 15-1.5 21-6-7.5 16.5-24 27-43.5 27-27 0-48-21-48-48s21-48 48-48c6 0 12 1.5 18 0z' fill='%23ffffff'/%3E%3Cpath d='M117 69c0-6 4.5-10.5 9-10.5s9 4.5 9 10.5c0 9-9 15-9 15s-9-6-9-15z' fill='%23e0f2fe'/%3E%3C/svg%3E">
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        luna: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- 丸ゴシック系フォント (M PLUS Rounded 1c) -->
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            background-image: radial-gradient(#e0f2fe 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        /* Custom smooth scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-luna-50 min-h-screen text-slate-700 pb-12">
+
+    <!-- ヘッダー -->
+    <header class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-30 border-b border-luna-100">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex justify-between items-center">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-10 h-10 bg-gradient-to-br from-luna-300 to-luna-400 rounded-2xl flex items-center justify-center text-white shadow-md shadow-luna-200">
+                    <!-- オリジナル月＆ハートSVGアイコン -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 120 120">
+                        <path d="M74 36c-12 2-22 12-22 25 0 14 11 25 25 25 5 0 10-1 14-4-5 11-16 18-29 18-18 0-32-14-32-32s14-32 32-32c4 0 8 1 12 0z" fill="currentColor"/>
+                        <path d="M78 46c0-4 3-7 6-7s6 3 6 7c0 6-6 10-6 10s-6-4-6-10z" fill="#e0f2fe"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-700 tracking-tight leading-none">こよみん</h1>
+                    <p class="text-[10px] text-luna-500 font-medium mt-0.5">わたしに寄り添う周期ノート</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button onclick="openModal('settingsModal')" class="p-2 text-slate-500 hover:text-luna-600 hover:bg-luna-50 rounded-full transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="max-w-4xl mx-auto px-4 mt-6 space-y-6">
+
+        <!-- サマリー・次の予測カード -->
+        <section class="bg-gradient-to-br from-white via-white to-luna-50 rounded-3xl p-6 shadow-sm border border-luna-100 relative overflow-hidden">
+            <div class="absolute -right-8 -bottom-8 w-36 h-36 bg-luna-100/60 rounded-full pointer-events-none"></div>
+            <div class="absolute right-12 top-4 w-8 h-8 bg-amber-100/60 rounded-full pointer-events-none"></div>
+            
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 relative z-10">
+                <div>
+                    <span id="currentPhaseTag" class="inline-block px-3.5 py-1 bg-luna-100 text-luna-600 text-xs font-bold rounded-full mb-2.5">読み込み中...</span>
+                    <h2 class="text-2xl font-bold text-slate-700" id="nextPeriodTitle">次回の予定まで あと -日</h2>
+                    <p class="text-sm text-slate-500 mt-1" id="nextPeriodSub">予測日: ----年--月--日</p>
+                </div>
+                <div class="flex gap-2 w-full md:w-auto">
+                    <button onclick="openRecordModal()" class="flex-1 md:flex-none bg-gradient-to-r from-luna-400 to-luna-500 hover:from-luna-500 hover:to-luna-600 text-white font-bold px-6 py-3 rounded-2xl shadow-md shadow-luna-200 transition text-sm flex items-center justify-center space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>記録をつける</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 体調ステータスインジケーター -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-luna-100/60">
+                <div class="bg-white/90 p-3.5 rounded-2xl border border-luna-100/50 shadow-sm">
+                    <div class="text-xs text-slate-400 font-medium">コンディション</div>
+                    <div class="text-sm font-bold text-slate-700 mt-1" id="fertilityStatus">-</div>
+                </div>
+                <div class="bg-white/90 p-3.5 rounded-2xl border border-luna-100/50 shadow-sm">
+                    <div class="text-xs text-slate-400 font-medium">平均周期</div>
+                    <div class="text-sm font-bold text-slate-700 mt-1"><span id="avgCycleDays">28</span> 日</div>
+                </div>
+                <div class="bg-white/90 p-3.5 rounded-2xl border border-luna-100/50 shadow-sm">
+                    <div class="text-xs text-slate-400 font-medium">平均期間</div>
+                    <div class="text-sm font-bold text-slate-700 mt-1"><span id="avgPeriodDays">5</span> 日</div>
+                </div>
+                <div class="bg-white/90 p-3.5 rounded-2xl border border-luna-100/50 shadow-sm">
+                    <div class="text-xs text-slate-400 font-medium">記録回数</div>
+                    <div class="text-sm font-bold text-slate-700 mt-1"><span id="totalRecordsCount">0</span> 回</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- タブ切り替え（カレンダー vs 1年先予測リスト） -->
+        <div class="bg-white rounded-2xl shadow-sm border border-luna-100 p-1.5 flex">
+            <button onclick="switchTab('calendar')" id="tabCalendarBtn" class="flex-1 py-2.5 text-sm font-bold rounded-xl bg-luna-400 text-white shadow-sm transition">月別カレンダー</button>
+            <button onclick="switchTab('yearly')" id="tabYearlyBtn" class="flex-1 py-2.5 text-sm font-bold rounded-xl text-slate-500 hover:text-slate-700 transition">1年先までの予測</button>
+        </div>
+
+        <!-- カレンダービュー -->
+        <section id="calendarView" class="bg-white rounded-3xl shadow-sm border border-luna-100 p-6">
+            <div class="flex justify-between items-center mb-4">
+                <button onclick="changeMonth(-1)" class="p-2 hover:bg-slate-100 rounded-full transition text-slate-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <h3 class="text-lg font-bold text-slate-800" id="currentMonthYearLabel">2026年 10月</h3>
+                <button onclick="changeMonth(1)" class="p-2 hover:bg-slate-100 rounded-full transition text-slate-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 凡例 -->
+            <div class="flex flex-wrap items-center justify-center gap-4 mb-4 text-xs text-slate-500 bg-luna-50/70 py-2.5 px-4 rounded-2xl">
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-luna-400 inline-block"></span> 記録日</div>
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-luna-200 border border-luna-400 inline-block"></span> 予定期間</div>
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-400 inline-block"></span> 中間日（排卵予定）</div>
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-100 inline-block"></span> ゆらぎ期</div>
+            </div>
+
+            <!-- 曜日ヘッダー -->
+            <div class="grid grid-cols-7 text-center font-medium text-xs text-slate-400 mb-2">
+                <div class="text-slate-500">日</div>
+                <div>月</div>
+                <div>火</div>
+                <div>水</div>
+                <div>木</div>
+                <div>金</div>
+                <div class="text-luna-500">土</div>
+            </div>
+
+            <!-- 曜日ヘッダー -->
+            <div class="grid grid-cols-7 text-center font-medium text-xs text-slate-400 mb-2">
+                <div class="text-red-500">日</div>
+                <div>月</div>
+                <div>火</div>
+                <div>水</div>
+                <div>木</div>
+                <div>金</div>
+                <div class="text-blue-500">土</div>
+            </div>
+
+            <!-- カレンダーの日付グリッド -->
+            <div id="calendarGrid" class="grid grid-cols-7 gap-1 text-center text-sm">
+                <!-- JSで動的生成 -->
+            </div>
+        </section>
+
+        <!-- 1年先予測リストビュー -->
+        <section id="yearlyView" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 hidden">
+            <div class="mb-4">
+                <h3 class="text-lg font-bold text-slate-800">1年先までのサイクル予測</h3>
+                <p class="text-xs text-slate-500 mt-1">過去の記録から計算された今後1年間の予測スケジュール一覧です。</p>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-100 text-xs font-semibold text-slate-400">
+                            <th class="py-3 px-4">回数</th>
+                            <th class="py-3 px-4">予定期間</th>
+                            <th class="py-3 px-4">日数</th>
+                            <th class="py-3 px-4">中間日（排卵）</th>
+                            <th class="py-3 px-4">ゆらぎ期間</th>
+                        </tr>
+                    </thead>
+                    <tbody id="yearlyTableBody" class="text-sm divide-y divide-slate-50">
+                        <!-- JSで動的生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 記録履歴セクション -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-slate-800">これまでの記録</h3>
+                <button onclick="openRecordModal()" class="text-xs text-luna-600 font-semibold hover:underline">＋ 新規追加</button>
+            </div>
+            <div id="recordsListContainer" class="space-y-3 max-h-60 overflow-y-auto pr-1">
+                <!-- JSで動的生成 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 記録・編集モーダル -->
+    <div id="recordModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl relative animate-in fade-in zoom-in duration-200">
+            <h3 class="text-lg font-bold text-slate-800 mb-4" id="modalTitle">記録をつける</h3>
+            
+            <form id="recordForm" onsubmit="handleRecordSubmit(event)" class="space-y-4">
+                <input type="hidden" id="recordId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">開始日</label>
+                    <input type="date" id="startDateInput" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-luna-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">終了日</label>
+                    <input type="date" id="endDateInput" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-luna-500 text-sm">
+                    <p class="text-[11px] text-slate-400 mt-1">未入力の場合は平均日数から自動算出されます</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">メモ・体調</label>
+                    <textarea id="memoInput" rows="2" placeholder="腹痛、頭痛、気分など..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-luna-500 text-sm resize-none"></textarea>
+                </div>
+                
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeModal('recordModal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium py-2.5 rounded-xl text-sm transition">キャンセル</button>
+                    <button type="submit" class="flex-1 bg-luna-500 hover:bg-luna-600 text-white font-medium py-2.5 rounded-xl text-sm shadow-sm shadow-luna-200 transition">保存する</button>
+                </div>
+            </form>
+            
+            <div id="deleteRecordBtnContainer" class="mt-2 hidden">
+                <button type="button" onclick="deleteCurrentRecord()" class="w-full text-slate-500 hover:bg-slate-100 py-2 rounded-xl text-xs font-medium transition">この記録を削除する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 設定モーダル -->
+    <div id="settingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl relative">
+            <h3 class="text-lg font-bold text-slate-800 mb-4">周期設定</h3>
+            
+            <form id="settingsForm" onsubmit="handleSettingsSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">平均周期（日数）</label>
+                    <input type="number" id="settingCycleDays" min="20" max="45" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-luna-500 text-sm">
+                    <p class="text-[11px] text-slate-400 mt-1">通常は25〜35日程度です</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">平均持続日数</label>
+                    <input type="number" id="settingPeriodDays" min="2" max="10" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-luna-500 text-sm">
+                </div>
+                
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeModal('settingsModal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium py-2.5 rounded-xl text-sm transition">キャンセル</button>
+                    <button type="submit" class="flex-1 bg-luna-500 hover:bg-luna-600 text-white font-medium py-2.5 rounded-xl text-sm shadow-sm shadow-luna-200 transition">保存する</button>
+                </div>
+            </form>
+            
+            <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center text-xs">
+                <button onclick="loadSampleData()" class="text-luna-600 font-medium hover:underline">サンプルデータを読み込む</button>
+                <button onclick="resetAllData()" class="text-slate-500 hover:underline">全データをリセット</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 設定モーダル -->
+    <div id="settingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl relative">
+            <h3 class="text-lg font-bold text-slate-800 mb-4">周期設定</h3>
+            
+            <form id="settingsForm" onsubmit="handleSettingsSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">平均生理周期（日数）</label>
+                    <input type="number" id="settingCycleDays" min="20" max="45" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-luna-500 text-sm">
+                    <p class="text-[11px] text-slate-400 mt-1">通常は25〜35日程度です</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">平均生理持続日数</label>
+                    <input type="number" id="settingPeriodDays" min="2" max="10" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-luna-500 text-sm">
+                </div>
+                
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeModal('settingsModal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium py-2.5 rounded-xl text-sm transition">キャンセル</button>
+                    <button type="submit" class="flex-1 bg-luna-500 hover:bg-luna-600 text-white font-medium py-2.5 rounded-xl text-sm shadow-sm shadow-luna-200 transition">保存する</button>
+                </div>
+            </form>
+            
+            <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center text-xs">
+                <button onclick="loadSampleData()" class="text-luna-600 font-medium hover:underline">サンプルデータを読み込む</button>
+                <button onclick="resetAllData()" class="text-red-500 hover:underline">全データをリセット</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- カスタムメッセージボックス（alert/confirm代替） -->
+    <div id="customModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl text-center">
+            <h4 id="customModalTitle" class="text-base font-bold text-slate-800 mb-2">確認</h4>
+            <p id="customModalMessage" class="text-sm text-slate-600 mb-6">メッセージ</p>
+            <div id="customModalActions" class="flex gap-2">
+                <button id="customModalOkBtn" class="flex-1 bg-luna-500 text-white py-2.5 rounded-xl text-sm font-medium">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- アプリケーションのJavaScriptロジック -->
+    <script>
+        // アプリケーションの状態
+        let state = {
+            records: [], // ユーザーが生理日として登録したデータの配列 [{id, startDate, endDate, memo}]
+            settings: {
+                cycleDays: 28,
+                periodDays: 5
+            },
+            currentDate: new Date() // カレンダー表示用基準日
+        };
+
+        // ローカルストレージキー
+        const STORAGE_KEY = 'lunacare_app_data_v1';
+
+        // 初期化処理
+        window.onload = function() {
+            loadData();
+            if (state.records.length === 0) {
+                // 初回はサンプルデータをセットして使いやすくする
+                loadSampleDataInternal();
+            }
+            updateDashboard();
+            renderCalendar();
+            renderYearlyView();
+            renderRecordsList();
+        };
+
+        // データ読み込み
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    state.records = parsed.records || [];
+                    state.settings = parsed.settings || state.settings;
+                } catch(e) {
+                    console.error("Failed to load data", e);
+                }
+            }
+        }
+
+        // データ保存
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                records: state.records,
+                settings: state.settings
+            }));
+            updateDashboard();
+            renderCalendar();
+            renderYearlyView();
+            renderRecordsList();
+        }
+
+        // サンプルデータ読み込み
+        function loadSampleDataInternal() {
+            const today = new Date();
+            // 過去3ヶ月分のサンプルデータを生成
+            state.records = [
+                {
+                    id: 'sample-1',
+                    startDate: formatDateString(new Date(today.getFullYear(), today.getMonth() - 2, 10)),
+                    endDate: formatDateString(new Date(today.getFullYear(), today.getMonth() - 2, 15)),
+                    memo: '少し腹痛があった'
+                },
+                {
+                    id: 'sample-2',
+                    startDate: formatDateString(new Date(today.getFullYear(), today.getMonth() - 1, 8)),
+                    endDate: formatDateString(new Date(today.getFullYear(), today.getMonth() - 1, 13)),
+                    memo: '正常な周期'
+                },
+                {
+                    id: 'sample-3',
+                    startDate: formatDateString(new Date(today.getFullYear(), today.getMonth(), 6)),
+                    endDate: formatDateString(new Date(today.getFullYear(), today.getMonth(), 11)),
+                    memo: '順調'
+                }
+            ];
+            state.settings = { cycleDays: 29, periodDays: 5 };
+        }
+
+        function loadSampleData() {
+            loadSampleDataInternal();
+            saveData();
+            closeModal('settingsModal');
+            showAlert("お知らせ", "サンプルデータを読み込みました。");
+        }
+
+        function resetAllData() {
+            state.records = [];
+            state.settings = { cycleDays: 28, periodDays: 5 };
+            saveData();
+            closeModal('settingsModal');
+            showAlert("お知らせ", "すべてのデータをリセットしました。");
+        }
+
+        // 日付を YYYY-MM-DD 文字列にするヘルパー
+        function formatDateString(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // 日付差分（日数）
+        function diffDays(d1, d2) {
+            const t1 = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate());
+            const t2 = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate());
+            return Math.round((t2 - t1) / (1000 * 60 * 60 * 24));
+        }
+
+        // 日付に日数を加算
+        function addDays(dateStr, days) {
+            const d = new Date(dateStr);
+            d.setDate(d.getDate() + days);
+            return d;
+        }
+
+        // 予測エンジンの計算処理（1年先まで対応）
+        function calculatePredictions() {
+            if (state.records.length === 0) return [];
+
+            // 記録を開始日順にソート
+            const sorted = [...state.records].sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+            
+            // 平均周期・持続日数の動的計算（ユーザー設定値または実績平均）
+            let cycleSum = 0;
+            let cycleCount = 0;
+            for (let i = 1; i < sorted.length; i++) {
+                const prev = new Date(sorted[i-1].startDate);
+                const curr = new Date(sorted[i].startDate);
+                const diff = diffDays(prev, curr);
+                if (diff > 15 && diff < 60) { // 異常値を除く
+                    cycleSum += diff;
+                    cycleCount++;
+                }
+            }
+            const avgCycle = cycleCount > 0 ? Math.round(cycleSum / cycleCount) : state.settings.cycleDays;
+            
+            let periodSum = 0;
+            let periodCount = 0;
+            sorted.forEach(r => {
+                if (r.endDate) {
+                    const start = new Date(r.startDate);
+                    const end = new Date(r.endDate);
+                    const pDays = diffDays(start, end) + 1;
+                    if (pDays > 0 && pDays <= 12) {
+                        periodSum += pDays;
+                        periodCount++;
+                    }
+                }
+            });
+            const avgPeriod = periodCount > 0 ? Math.round(periodSum / periodCount) : state.settings.periodDays;
+
+            // 最新の生理開始日を基準にする
+            const latestRecord = sorted[sorted.length - 1];
+            let lastStartDate = new Date(latestRecord.startDate);
+
+            const predictions = [];
+            let currentDateCursor = new Date(lastStartDate);
+
+            // 未来1年分（約13サイクル分）生成
+            for (let i = 0; i < 14; i++) {
+                // 初回は最新記録自体、2回目以降は予測日
+                if (i > 0) {
+                    currentDateCursor.setDate(currentDateCursor.getDate() + avgCycle);
+                }
+
+                const pStart = new Date(currentDateCursor);
+                const pEnd = new Date(pStart);
+                pEnd.setDate(pEnd.getDate() + avgPeriod - 1);
+
+                // 排卵予定日（生理予定日の約14日前、または周期から逆算）
+                const ovulationDate = new Date(pStart);
+                ovulationDate.setDate(ovulationDate.getDate() - 14);
+
+                // 妊娠しやすい時期（排卵日の5日前〜4日間）
+                const fertileStart = new Date(ovulationDate);
+                fertileStart.setDate(fertileStart.getDate() - 5);
+                const fertileEnd = new Date(ovulationDate);
+                fertileEnd.setDate(fertileEnd.getDate() + 3);
+
+                predictions.push({
+                    index: i,
+                    startDate: formatDateString(pStart),
+                    endDate: formatDateString(pEnd),
+                    ovulationDate: formatDateString(ovulationDate),
+                    fertileStartDate: formatDateString(fertileStart),
+                    fertileEndDate: formatDateString(fertileEnd),
+                    isPast: pStart < new Date()
+                });
+            }
+
+            return { predictions, avgCycle, avgPeriod };
+        }
+
+        // ダッシュボード更新
+        function updateDashboard() {
+            const { predictions, avgCycle, avgPeriod } = calculatePredictions();
+            
+            document.getElementById('avgCycleDays').textContent = avgCycle;
+            document.getElementById('avgPeriodDays').textContent = avgPeriod;
+            document.getElementById('totalRecordsCount').textContent = state.records.length;
+
+            if (predictions.length === 0) {
+                document.getElementById('nextPeriodTitle').textContent = "最初の記録を追加してください";
+                document.getElementById('nextPeriodSub').textContent = "記録を追加すると予測が表示されます";
+                document.getElementById('currentPhaseTag').textContent = "未設定";
+                document.getElementById('fertilityStatus').textContent = "-";
+                return;
+            }
+
+            // 次の未来の予測を探す
+            const today = new Date();
+            today.setHours(0,0,0,0);
+
+            let nextPred = predictions.find(p => new Date(p.startDate) >= today);
+            if (!nextPred) {
+                nextPred = predictions[predictions.length - 1];
+            }
+
+            const nextStart = new Date(nextPred.startDate);
+            const daysLeft = diffDays(today, nextStart);
+
+            if (daysLeft === 0) {
+                document.getElementById('nextPeriodTitle').textContent = "本日が予定日です";
+                document.getElementById('currentPhaseTag').textContent = "おやすみ期間（予定）";
+            } else if (daysLeft > 0) {
+                document.getElementById('nextPeriodTitle').textContent = `次回の予定まで あと ${daysLeft} 日`;
+                document.getElementById('currentPhaseTag').textContent = "おだやか期";
+            } else {
+                document.getElementById('nextPeriodTitle').textContent = `予定日を過ぎています`;
+                document.getElementById('currentPhaseTag').textContent = "確認中";
+            }
+
+            document.getElementById('nextPeriodSub').textContent = `予測日: ${nextPred.startDate} 〜 ${nextPred.endDate}`;
+
+            // 今日のコンディション（妊娠可能性）判定
+            let fertility = "低";
+            const todayStr = formatDateString(today);
+            
+            // 実績・予測すべてを走査して今日がどのフェーズか判定
+            let isFertileToday = false;
+            let isPeriodToday = false;
+
+            // 実績の確認
+            state.records.forEach(r => {
+                const s = new Date(r.startDate);
+                const e = r.endDate ? new Date(r.endDate) : new Date(s);
+                e.setDate(e.getDate() + (avgPeriod - 1));
+                if (today >= s && today <= e) isPeriodToday = true;
+            });
+
+            predictions.forEach(p => {
+                if (todayStr >= p.fertileStartDate && todayStr <= p.fertileEndDate) {
+                    isFertileToday = true;
+                }
+                const pS = new Date(p.startDate);
+                const pE = new Date(p.endDate);
+                if (today >= pS && today <= pE) isPeriodToday = true;
+            });
+
+            if (isPeriodToday) {
+                document.getElementById('fertilityStatus').textContent = "ゆったり過ごす時期";
+                document.getElementById('currentPhaseTag').textContent = "おやすみ期間";
+            } else if (isFertileToday) {
+                document.getElementById('fertilityStatus').textContent = "ゆらぎやすい時期";
+                document.getElementById('currentPhaseTag').textContent = "中間期";
+            } else {
+                document.getElementById('fertilityStatus').textContent = "安定しやすい時期";
+            }
+        }
+
+        // カレンダー描画
+        function renderCalendar() {
+            const year = state.currentDate.getFullYear();
+            const month = state.currentDate.getMonth();
+
+            document.getElementById('currentMonthYearLabel').textContent = `${year}年 ${month + 1}月`;
+
+            const firstDayIndex = new Date(year, month, 1).getDay();
+            const lastDay = new Date(year, month + 1, 0).getDate();
+
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            const { predictions } = calculatePredictions();
+
+            // 前月パディング
+            for (let i = 0; i < firstDayIndex; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'py-2 text-slate-300 text-xs';
+                grid.appendChild(cell);
+            }
+
+            // 当月の日付
+            for (let day = 1; day <= lastDay; day++) {
+                const dateObj = new Date(year, month, day);
+                const dateStr = formatDateString(dateObj);
+                const cell = document.createElement('div');
+                
+                let isActualPeriod = false;
+                let isPredictedPeriod = false;
+                let isOvulation = false;
+                let isFertile = false;
+
+                // 実績データのチェック
+                state.records.forEach(r => {
+                    const startStr = r.startDate;
+                    const endStr = r.endDate || startStr;
+                    if (dateStr >= startStr && dateStr <= endStr) {
+                        isActualPeriod = true;
+                    }
+                });
+
+                // 予測データのチェック
+                predictions.forEach(p => {
+                    if (dateStr >= p.startDate && dateStr <= p.endDate) {
+                        isPredictedPeriod = true;
+                    }
+                    if (dateStr === p.ovulationDate) {
+                        isOvulation = true;
+                    }
+                    if (dateStr >= p.fertileStartDate && dateStr <= p.fertileEndDate) {
+                        isFertile = true;
+                    }
+                });
+
+                // スタイル決定
+                let baseClass = 'relative h-10 w-10 mx-auto flex flex-col items-center justify-center rounded-full text-xs font-medium transition cursor-pointer ';
+                const isToday = dateStr === formatDateString(new Date());
+
+                if (isActualPeriod) {
+                    baseClass += 'bg-luna-400 text-white font-bold shadow-sm';
+                } else if (isPredictedPeriod) {
+                    baseClass += 'bg-luna-200 text-luna-800 border border-luna-400 font-semibold';
+                } else if (isOvulation) {
+                    baseClass += 'bg-teal-400 text-white font-bold';
+                } else if (isFertile) {
+                    baseClass += 'bg-teal-100 text-teal-800';
+                } else {
+                    baseClass += 'hover:bg-slate-100 text-slate-700';
+                }
+
+                if (isToday && !isActualPeriod && !isPredictedPeriod && !isOvulation && !isFertile) {
+                    baseClass += ' ring-2 ring-luna-400 ring-offset-1';
+                }
+
+                cell.className = baseClass;
+                cell.innerHTML = `<span>${day}</span>`;
+                
+                // クリックでその日の生理記録を促す or 編集
+                cell.onclick = () => {
+                    openRecordModalForDate(dateStr);
+                };
+
+                grid.appendChild(cell);
+            }
+        }
+
+        // 月変更
+        function changeMonth(direction) {
+            state.currentDate.setMonth(state.currentDate.getMonth() + direction);
+            renderCalendar();
+        }
+
+        // 1年先ビュー描画
+        function renderYearlyView() {
+            const { predictions } = calculatePredictions();
+            const tbody = document.getElementById('yearlyTableBody');
+            tbody.innerHTML = '';
+
+            predictions.forEach((p, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-semibold text-slate-600">第${idx + 1}回</td>
+                    <td class="py-3 px-4 text-slate-800 font-medium">${p.startDate} 〜 ${p.endDate}</td>
+                    <td class="py-3 px-4 text-slate-500">${diffDays(new Date(p.startDate), new Date(p.endDate)) + 1}日間</td>
+                    <td class="py-3 px-4 text-teal-600 font-medium">${p.ovulationDate}</td>
+                    <td class="py-3 px-4 text-slate-500 text-xs">${p.fertileStartDate} 〜 ${p.fertileEndDate}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 履歴一覧描画
+        function renderRecordsList() {
+            const container = document.getElementById('recordsListContainer');
+            container.innerHTML = '';
+
+            if (state.records.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">まだ記録がありません。</p>`;
+                return;
+            }
+
+            // 新しい順にソート
+            const sorted = [...state.records].sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+
+            sorted.forEach(r => {
+                const item = document.createElement('div');
+                item.className = 'flex justify-between items-center p-3 rounded-xl bg-slate-50 border border-slate-100 hover:border-luna-200 transition cursor-pointer';
+                item.onclick = () => editRecord(r.id);
+                
+                item.innerHTML = `
+                    <div>
+                        <div class="text-sm font-bold text-slate-800">${r.startDate} ${r.endDate ? '〜 ' + r.endDate : ''}</div>
+                        ${r.memo ? `<div class="text-xs text-slate-500 mt-0.5 line-clamp-1">${r.memo}</div>` : ''}
+                    </div>
+                    <div class="text-xs text-luna-600 font-medium">編集</div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // タブ切り替え
+        function switchTab(tabName) {
+            const calView = document.getElementById('calendarView');
+            const yearView = document.getElementById('yearlyView');
+            const calBtn = document.getElementById('tabCalendarBtn');
+            const yearBtn = document.getElementById('tabYearlyBtn');
+
+            if (tabName === 'calendar') {
+                calView.classList.remove('hidden');
+                yearView.classList.add('hidden');
+                calBtn.className = "flex-1 py-2.5 text-sm font-bold rounded-xl bg-luna-400 text-white shadow-sm transition";
+                yearBtn.className = "flex-1 py-2.5 text-sm font-bold rounded-xl text-slate-500 hover:text-slate-700 transition";
+            } else {
+                calView.classList.add('hidden');
+                yearView.classList.remove('hidden');
+                yearBtn.className = "flex-1 py-2.5 text-sm font-bold rounded-xl bg-luna-400 text-white shadow-sm transition";
+                calBtn.className = "flex-1 py-2.5 text-sm font-bold rounded-xl text-slate-500 hover:text-slate-700 transition";
+            }
+        }
+
+        // モーダル操作
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            if (id === 'settingsModal') {
+                document.getElementById('settingCycleDays').value = state.settings.cycleDays;
+                document.getElementById('settingPeriodDays').value = state.settings.periodDays;
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function openRecordModal() {
+            document.getElementById('recordId').value = '';
+            document.getElementById('startDateInput').value = formatDateString(new Date());
+            document.getElementById('endDateInput').value = '';
+            document.getElementById('memoInput').value = '';
+            document.getElementById('modalTitle').textContent = "記録をつける";
+            document.getElementById('deleteRecordBtnContainer').classList.add('hidden');
+            openModal('recordModal');
+        }
+
+        function openRecordModalForDate(dateStr) {
+            // 既存の記録があるかチェック
+            const existing = state.records.find(r => r.startDate === dateStr);
+            if (existing) {
+                editRecord(existing.id);
+            } else {
+                document.getElementById('recordId').value = '';
+                document.getElementById('startDateInput').value = dateStr;
+                document.getElementById('endDateInput').value = '';
+                document.getElementById('memoInput').value = '';
+                document.getElementById('modalTitle').textContent = "記録をつける";
+                document.getElementById('deleteRecordBtnContainer').classList.add('hidden');
+                openModal('recordModal');
+            }
+        }
+
+        function editRecord(id) {
+            const record = state.records.find(r => r.id === id);
+            if (!record) return;
+
+            document.getElementById('recordId').value = record.id;
+            document.getElementById('startDateInput').value = record.startDate;
+            document.getElementById('endDateInput').value = record.endDate || '';
+            document.getElementById('memoInput').value = record.memo || '';
+            document.getElementById('modalTitle').textContent = "記録の編集";
+            document.getElementById('deleteRecordBtnContainer').classList.remove('hidden');
+            openModal('recordModal');
+        }
+
+        // 保存送信
+        function handleRecordSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('recordId').value;
+            const startDate = document.getElementById('startDateInput').value;
+            const endDate = document.getElementById('endDateInput').value;
+            const memo = document.getElementById('memoInput').value;
+
+            if (endDate && startDate > endDate) {
+                showAlert("エラー", "終了日は開始日以降の日付を指定してください。");
+                return;
+            }
+
+            if (id) {
+                // 更新
+                state.records = state.records.map(r => r.id === id ? { ...r, startDate, endDate, memo } : r);
+            } else {
+                // 新規追加
+                const newRecord = {
+                    id: 'rec-' + Date.now(),
+                    startDate,
+                    endDate,
+                    memo
+                };
+                state.records.push(newRecord);
+            }
+
+            saveData();
+            closeModal('recordModal');
+        }
+
+        function deleteCurrentRecord() {
+            const id = document.getElementById('recordId').value;
+            if (!id) return;
+
+            state.records = state.records.filter(r => r.id !== id);
+            saveData();
+            closeModal('recordModal');
+        }
+
+        function handleSettingsSubmit(e) {
+            e.preventDefault();
+            const cycleDays = parseInt(document.getElementById('settingCycleDays').value);
+            const periodDays = parseInt(document.getElementById('settingPeriodDays').value);
+
+            state.settings = { cycleDays, periodDays };
+            saveData();
+            closeModal('settingsModal');
+            showAlert("成功", "設定を保存しました。予測に反映されます。");
+        }
+
+        // アラート表示用ヘルパー
+        function showAlert(title, message) {
+            document.getElementById('customModalTitle').textContent = title;
+            document.getElementById('customModalMessage').textContent = message;
+            const okBtn = document.getElementById('customModalOkBtn');
+            okBtn.onclick = () => closeModal('customModal');
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
