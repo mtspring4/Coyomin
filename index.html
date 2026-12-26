@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>こよみん - やさしい周期ノート</title>
     <!-- ホーム画面・ブックマーク用アイコン設定 -->
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,8 +39,17 @@
         body {
             font-family: 'M PLUS Rounded 1c', sans-serif;
             -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
             background-image: radial-gradient(#e0f2fe 1px, transparent 1px);
             background-size: 20px 20px;
+        }
+        /* 日付入力欄のはみ出し・ズーム防止 */
+        input[type="date"] {
+            -webkit-appearance: none;
+            appearance: none;
+            box-sizing: border-box;
+            min-width: 0;
+            max-width: 100%;
         }
         /* Custom smooth scrollbar */
         ::-webkit-scrollbar {
@@ -235,16 +244,16 @@
                 <input type="hidden" id="recordId">
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">開始日</label>
-                    <input type="date" id="startDateInput" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-luna-500 text-sm">
+                    <input type="date" id="startDateInput" required class="w-full min-w-0 box-border px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-luna-500 text-base">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">終了日</label>
-                    <input type="date" id="endDateInput" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-luna-500 text-sm">
-                    <p class="text-[11px] text-slate-400 mt-1">未入力の場合は平均日数から自動算出されます</p>
+                    <input type="date" id="endDateInput" onfocus="suggestEndDate()" class="w-full min-w-0 box-border px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-luna-500 text-base">
+                    <p class="text-[11px] text-slate-400 mt-1">タップすると開始日＋平均日数から自動入力されます</p>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">メモ・体調</label>
-                    <textarea id="memoInput" rows="2" placeholder="腹痛、頭痛、気分など..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-luna-500 text-sm resize-none"></textarea>
+                    <textarea id="memoInput" rows="2" placeholder="腹痛、頭痛、気分など..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-luna-500 text-base resize-none"></textarea>
                 </div>
                 
                 <div class="flex gap-3 pt-2">
@@ -346,10 +355,6 @@
         // 初期化処理
         window.onload = function() {
             loadData();
-            if (state.records.length === 0) {
-                // 初回はサンプルデータをセットして使いやすくする
-                loadSampleDataInternal();
-            }
             updateDashboard();
             renderCalendar();
             renderYearlyView();
@@ -448,7 +453,13 @@
 
         // 予測エンジンの計算処理（1年先まで対応）
         function calculatePredictions() {
-            if (state.records.length === 0) return [];
+            if (state.records.length === 0) {
+                return {
+                    predictions: [],
+                    avgCycle: state.settings.cycleDays,
+                    avgPeriod: state.settings.periodDays
+                };
+            }
 
             // 記録を開始日順にソート
             const sorted = [...state.records].sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
@@ -460,7 +471,7 @@
                 const prev = new Date(sorted[i-1].startDate);
                 const curr = new Date(sorted[i].startDate);
                 const diff = diffDays(prev, curr);
-                if (diff > 15 && diff < 60) { // 異常値を除く
+                if (diff >= 15 && diff <= 90) { // 異常値のみ除外
                     cycleSum += diff;
                     cycleCount++;
                 }
@@ -474,7 +485,7 @@
                     const start = new Date(r.startDate);
                     const end = new Date(r.endDate);
                     const pDays = diffDays(start, end) + 1;
-                    if (pDays > 0 && pDays <= 12) {
+                    if (pDays > 0 && pDays <= 14) {
                         periodSum += pDays;
                         periodCount++;
                     }
@@ -784,6 +795,18 @@
             document.getElementById('modalTitle').textContent = "記録をつける";
             document.getElementById('deleteRecordBtnContainer').classList.add('hidden');
             openModal('recordModal');
+        }
+
+        // 空の終了日に入力する時、開始日＋平均持続日数を自動セット
+        function suggestEndDate() {
+            const endInput = document.getElementById('endDateInput');
+            const startVal = document.getElementById('startDateInput').value;
+            if (!endInput.value && startVal) {
+                const { avgPeriod } = calculatePredictions();
+                const startDate = new Date(startVal + 'T00:00:00');
+                startDate.setDate(startDate.getDate() + Math.max(1, avgPeriod) - 1);
+                endInput.value = formatDateString(startDate);
+            }
         }
 
         function openRecordModalForDate(dateStr) {
