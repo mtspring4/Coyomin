@@ -290,67 +290,48 @@
                 </div>
             </form>
             
-            <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center text-xs">
+            <div class="mt-5 pt-4 border-t border-slate-100">
+                <p class="text-[11px] font-semibold text-slate-500 mb-2">データのバックアップ・復元</p>
+                <div class="flex gap-2">
+                    <button type="button" onclick="exportBackupData()" class="flex-1 bg-luna-50 hover:bg-luna-100 text-luna-700 font-medium py-2 rounded-xl text-xs transition border border-luna-200">データを書き出す</button>
+                    <label class="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-600 font-medium py-2 rounded-xl text-xs transition border border-slate-200 text-center cursor-pointer">
+                        <span>データを読み込む</span>
+                        <input type="file" accept=".json,application/json" onchange="importBackupData(event)" class="hidden">
+                    </label>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1.5">※通常はコードを更新しても同じ保存領域を使うためデータは消えません。</p>
+            </div>
+            
+            <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
                 <button onclick="loadSampleData()" class="text-luna-600 font-medium hover:underline">サンプルデータを読み込む</button>
                 <button onclick="resetAllData()" class="text-slate-500 hover:underline">全データをリセット</button>
             </div>
         </div>
     </div>
 
-    <!-- 設定モーダル -->
-    <div id="settingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl relative">
-            <h3 class="text-lg font-bold text-slate-800 mb-4">周期設定</h3>
-            
-            <form id="settingsForm" onsubmit="handleSettingsSubmit(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 mb-1">平均生理周期（日数）</label>
-                    <input type="number" id="settingCycleDays" min="20" max="45" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-luna-500 text-sm">
-                    <p class="text-[11px] text-slate-400 mt-1">通常は25〜35日程度です</p>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 mb-1">平均生理持続日数</label>
-                    <input type="number" id="settingPeriodDays" min="2" max="10" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-luna-500 text-sm">
-                </div>
-                
-                <div class="flex gap-3 pt-2">
-                    <button type="button" onclick="closeModal('settingsModal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium py-2.5 rounded-xl text-sm transition">キャンセル</button>
-                    <button type="submit" class="flex-1 bg-luna-500 hover:bg-luna-600 text-white font-medium py-2.5 rounded-xl text-sm shadow-sm shadow-luna-200 transition">保存する</button>
-                </div>
-            </form>
-            
-            <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center text-xs">
-                <button onclick="loadSampleData()" class="text-luna-600 font-medium hover:underline">サンプルデータを読み込む</button>
-                <button onclick="resetAllData()" class="text-red-500 hover:underline">全データをリセット</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- カスタムメッセージボックス（alert/confirm代替） -->
-    <div id="customModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <!-- カスタムアラートモーダル -->
+    <div id="customModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl text-center">
-            <h4 id="customModalTitle" class="text-base font-bold text-slate-800 mb-2">確認</h4>
-            <p id="customModalMessage" class="text-sm text-slate-600 mb-6">メッセージ</p>
-            <div id="customModalActions" class="flex gap-2">
-                <button id="customModalOkBtn" class="flex-1 bg-luna-500 text-white py-2.5 rounded-xl text-sm font-medium">OK</button>
-            </div>
+            <h3 class="text-base font-bold text-slate-800 mb-2" id="customModalTitle">お知らせ</h3>
+            <p class="text-sm text-slate-600 mb-5" id="customModalMessage"></p>
+            <button type="button" id="customModalOkBtn" class="w-full bg-luna-500 hover:bg-luna-600 text-white font-medium py-2.5 rounded-xl text-sm transition">OK</button>
         </div>
     </div>
 
-    <!-- アプリケーションのJavaScriptロジック -->
     <script>
-        // アプリケーションの状態
-        let state = {
-            records: [], // ユーザーが生理日として登録したデータの配列 [{id, startDate, endDate, memo}]
+        // アプリの状態管理
+        const state = {
+            currentDate: new Date(),
+            records: [],
             settings: {
                 cycleDays: 28,
                 periodDays: 5
-            },
-            currentDate: new Date() // カレンダー表示用基準日
+            }
         };
 
-        // ローカルストレージキー
+        // ローカルストレージキー（更新時もデータを引き継ぐため固定）
         const STORAGE_KEY = 'lunacare_app_data_v1';
+        const BACKUP_KEYS = ['lunacare_app_data_v1', 'koyomin_app_data_v1'];
 
         // 初期化処理
         window.onload = function() {
@@ -361,18 +342,89 @@
             renderRecordsList();
         };
 
-        // データ読み込み
+        // データ読み込み（既存のキーから自動引き継ぎ）
         function loadData() {
-            const saved = localStorage.getItem(STORAGE_KEY);
+            let saved = localStorage.getItem(STORAGE_KEY);
+            if (!saved) {
+                for (const key of BACKUP_KEYS) {
+                    const candidate = localStorage.getItem(key);
+                    if (candidate) {
+                        saved = candidate;
+                        localStorage.setItem(STORAGE_KEY, candidate);
+                        break;
+                    }
+                }
+            }
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
-                    state.records = parsed.records || [];
-                    state.settings = parsed.settings || state.settings;
+                    if (Array.isArray(parsed.records)) {
+                        state.records = parsed.records;
+                    }
+                    if (parsed.settings && typeof parsed.settings === 'object') {
+                        state.settings = {
+                            cycleDays: parsed.settings.cycleDays || 28,
+                            periodDays: parsed.settings.periodDays || 5
+                        };
+                    }
                 } catch(e) {
                     console.error("Failed to load data", e);
                 }
             }
+        }
+
+        // バックアップ書き出し（JSONファイル保存）
+        function exportBackupData() {
+            try {
+                const payload = JSON.stringify({
+                    records: state.records,
+                    settings: state.settings,
+                    exportedAt: new Date().toISOString()
+                }, null, 2);
+                const blob = new Blob([payload], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `koyomin_backup_${formatDateString(new Date())}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showAlert("完了", "バックアップファイルを保存しました。");
+            } catch (e) {
+                showAlert("エラー", "書き出しに失敗しました。");
+            }
+        }
+
+        // バックアップ読み込み（JSONファイルから復元）
+        function importBackupData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !Array.isArray(parsed.records)) {
+                        showAlert("エラー", "正しいバックアップファイルではありません。");
+                        return;
+                    }
+                    state.records = parsed.records;
+                    if (parsed.settings && typeof parsed.settings === 'object') {
+                        state.settings = {
+                            cycleDays: parseInt(parsed.settings.cycleDays) || 28,
+                            periodDays: parseInt(parsed.settings.periodDays) || 5
+                        };
+                    }
+                    saveData();
+                    closeModal('settingsModal');
+                    showAlert("復元完了", `${state.records.length}件の記録を復元しました。`);
+                } catch (err) {
+                    showAlert("エラー", "ファイルの読み込みに失敗しました。");
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
         }
 
         // データ保存
